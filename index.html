@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Boceto HP-API</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Personajes de Harry Potter</h1>
+    <p>Datos</p>
+  </header>
+
+  <div id="loader" class="loader">Cargando personajes…</div>
+  <div id="container" class="container"></div>
+
+  <footer>
+    &copy; práctica Harry Potter
+  </footer>
+
+
+  <div id="harry-intro" class="harry-intro">
+    <img src="https://pa1.aminoapps.com/6742/1a93f092a7408549e23bfd90fdb1cba8088d3837_hq.gif" 
+         alt="Harry Potter" class="harry-gif">
+  </div>
+
+  <script>
+ 
+    window.addEventListener('load', () => {
+      const intro = document.getElementById('harry-intro');
+      setTimeout(() => {
+        intro.style.opacity = '0';
+        setTimeout(() => intro.remove(), 1000);
+      }, 5000);
+    });
+
+    const API_URL = 'https://hp-api.onrender.com/api/characters';
+
+    async function fetchCharacters() {
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) throw new Error('Error en la petición: ' + response.status);
+        const data = await response.json();
+        return data;
+      } catch (error) {
+        console.error('Fetch error:', error);
+        return [];
+      }
+    }
+
+    function createCard(character) {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+    
+      const name = document.createElement('h3');
+      name.textContent = character.name;
+      name.className = 'character-name';
+
+      const img = document.createElement('img');
+      img.src = character.image && character.image !== '' 
+                ? character.image 
+                : 'https://via.placeholder.com/250x300?text=Sin+Imagen';
+      img.alt = character.name;
+
+     
+      const info = document.createElement('div');
+      info.className = 'character-info';
+
+      const house = document.createElement('p');
+      house.innerHTML = `<strong>Casa:</strong> ${character.house || 'Desconocida'}`;
+      house.className = 'house';
+
+      const wand = document.createElement('p');
+      const wandDesc = character.wand?.core ? `${character.wand.wood || ''} ${character.wand.core} (${character.wand.length || 'desconocida'} pulgadas)` : 'Desconocida';
+      wand.innerHTML = `<strong>Varita:</strong> ${wandDesc}`;
+      wand.className = 'wand';
+
+      const ancestry = document.createElement('p');
+      ancestry.innerHTML = `<strong>Ancestry:</strong> ${character.ancestry || 'Desconocida'}`;
+      ancestry.className = 'ancestry';
+
+      info.appendChild(house);
+      info.appendChild(wand);
+      info.appendChild(ancestry);
+
+   
+      card.appendChild(name);
+      card.appendChild(img);
+      card.appendChild(info);
+
+      return card;
+    }
+
+    async function init() {
+      const container = document.getElementById('container');
+      const loader = document.getElementById('loader');
+      const characters = await fetchCharacters();
+      loader.style.display = 'none';
+
+      if (characters.length === 0) {
+        container.innerHTML = '<p>No se encontraron personajes.</p>';
+        return;
+      }
+
+      
+      for (const char of characters) {
+        const card = createCard(char);
+        container.appendChild(card);
+        if (char.name === 'Vincent Crabbe') break;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
